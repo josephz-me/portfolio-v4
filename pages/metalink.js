@@ -1,6 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
 import ProjectBody from '../components/projects/ProjectBody';
@@ -8,7 +5,6 @@ import ProjectMedia from '../components/projects/ProjectMedia';
 import ProjectTitle from '../components/projects/ProjectTitle';
 import ProjectDetails from '../components/projects/ProjectDetails';
 
-import Notifs from '../public/work/brain/notifications.jpg';
 import DS from '../public/work/metalink/ds.jpg';
 import DS2 from '../public/work/metalink/ds-2.jpg';
 import MembersPopup from '../public/work/metalink/members-popup.jpg';
@@ -20,7 +16,7 @@ import Trading1 from '../public/work/metalink/trading-1.jpg';
 
 export default function Metalink() {
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero isImage={true} content="/project-covers/metalink.jpg" />
         <ProjectTitle role="Design systems & messaging">Metalink Labs</ProjectTitle>
@@ -64,6 +60,6 @@ export default function Metalink() {
         <ProjectMedia src={Trading1}></ProjectMedia>
         <ProjectBody>Test</ProjectBody> */}
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

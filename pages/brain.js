@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
@@ -15,35 +13,9 @@ import Notifs from '../public/work/brain/notifications.jpg';
 import FoodCheckout from '../public/work/brain/food-checkout.jpg';
 import Meetup from '../public/work/brain/meetup-1.jpg';
 
-const item = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1 },
-};
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-  },
-};
-
 export default function Brain() {
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero content="/project-covers/natural.jpg" />
         <ProjectTitle role="multimodal interaction">Brain Technologies</ProjectTitle>
@@ -75,10 +47,10 @@ export default function Brain() {
           Natural AI App
         </LinkCard>
         <Spacer />
-        <MobileMockupVideo src="work/brain/followup-queries.mp4">
+        <MobileMockupVideo src="/work/brain/followup-queries.mp4">
           Multimodal search with the ability to give follow-up queries
         </MobileMockupVideo>
-        <MobileMockupVideo zoomed src="work/brain/followup-queries-zoomed.mp4">
+        <MobileMockupVideo zoomed src="/work/brain/followup-queries-zoomed.mp4">
           {' '}
           Closer look at query architecture
         </MobileMockupVideo>
@@ -89,7 +61,7 @@ export default function Brain() {
         {/* <ProjectMedia isVideo src={`work/brain/followup-queries-zoomed.mp4`}>
           Nexted search query architecture
         </ProjectMedia> */}
-        <MobileMockupVideo src="work/brain/fluid-search.mp4"></MobileMockupVideo>
+        <MobileMockupVideo src="/work/brain/fluid-search.mp4"></MobileMockupVideo>
         <ProjectBody col={1} caption={true}>
           Improve navigation and usability with a persistent search bar.
         </ProjectBody>
@@ -119,6 +91,6 @@ export default function Brain() {
           Prototyped intelligent restaurant suggestions based on user preference and order history.
         </ProjectBody>
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

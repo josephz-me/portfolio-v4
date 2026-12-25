@@ -1,58 +1,82 @@
-import React, { useState } from 'react';
-import { getVideoAspectRatio } from '../lib/videoAspectRatio';
+import { useEffect, useRef } from 'react';
 
-export default function CardVideo(props) {
-  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+// Reserve the encoded frame size before the browser has any video metadata.
+const dimensions = {
+  '/project-covers/apple.mp4': [1944, 1222],
+  '/project-covers/brain-nested-query.mp4': [1572, 1570],
+  '/project-covers/pixel-push.mp4': [2878, 1750],
+  '/project-covers/thinkspace.mp4': [1920, 1080],
+  '/work/azuki/cp-slideshow.mp4': [3020, 1726],
+  '/work/azuki/cp-badges.mp4': [2724, 1474],
+  '/work/azuki/cp-highlights.mp4': [1976, 682],
+  '/work/azuki/s2-reveal-animation.mp4': [3024, 1804],
+  '/work/brain/followup-queries.mp4': [952, 1556],
+  '/work/brain/followup-queries-zoomed.mp4': [1282, 1558],
+  '/work/brain/fluid-search.mp4': [1118, 1886],
+  '/work/brain/food-preferences.mp4': [1064, 1796],
+  '/work/brain/reorder-suggestions.mp4': [1064, 1796],
+  '/work/experiments/contextual-media.mp4': [2022, 1314],
+  '/work/experiments/sensor-matrix-c.mp4': [1920, 1080],
+  '/work/experiments/sensor-chess.mp4': [1920, 1080],
+  '/work/metalink/global-navbar.mp4': [2704, 1626],
+};
 
-  const onLoadedData = () => {
-    setIsVideoLoaded(true);
-  };
+export default function CardVideo({ src, className, controls = false, preview = false }) {
+  const ref = useRef(null);
+  const [width, height] = dimensions[src] || [16, 9];
+  const poster = src.startsWith('/project-covers/') ? src.replace('.mp4', '.webp') : undefined;
 
-  const handleVideoRef = node => {
-    if (node && node.readyState >= 3) {
-      setIsVideoLoaded(true);
+  useEffect(() => {
+    const video = ref.current;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+
+    function updatePlayback() {
+      if (!visible || document.hidden) {
+        video.pause();
+        return;
+      }
+      if (reducedMotion.matches) {
+        video.pause();
+        if (preview) return;
+        video.controls = true;
+      }
+      if (video.getAttribute('src') !== src) video.src = src;
+      if (!reducedMotion.matches) {
+        video.play().catch(error => {
+          if (!preview && error.name !== 'AbortError') video.controls = true;
+        });
+      }
     }
-  };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    });
+    observer.observe(video);
+    document.addEventListener('visibilitychange', updatePlayback);
+    reducedMotion.addEventListener('change', updatePlayback);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', updatePlayback);
+      reducedMotion.removeEventListener('change', updatePlayback);
+      video.pause();
+    };
+  }, [src, preview]);
 
   return (
-    <div
-      className={`group relative h-auto overflow-hidden
-      ${props.homePage && 'game-border'}
-      ${props.hasControl ? 'cursor-pointer' : ''}
-      ${props.pAll ? 'rounded md:rounded-md' : ''}
-      ${props.pt && props.pl ? 'rounded-tl md:rounded-tl-xl' : ''}
-      ${props.pt && props.pr ? 'rounded-tr md:rounded-tr-xl' : ''}
-      ${props.pb && props.pl ? 'rounded-bl md:rounded-bl-xl' : ''}
-      ${props.pb && props.pr ? 'rounded-br-md md:rounded-br-xl' : ''}`}
-      style={{ aspectRatio: getVideoAspectRatio(props.src) }}
-    >
-      <div
-        className={`caption absolute top-0 w-full h-full overflow-hidden ${
-          isVideoLoaded
-            ? 'opacity-0 bg-[rgba(255,255,255,0)]'
-            : 'opacity-100 animate-pulse bg-[rgba(255,255,255,.03)]'
-        }`}
-      >
-        <p className="text-zinc-500 flex h-full justify-center items-center">
-          {props.loadingPhrase}
-          <span className="animate-[bounce_1s_ease-in-out_infinite]">.</span>
-          <span className="animate-[bounce_1s_ease-in-out_.1s_infinite]">.</span>
-          <span className="animate-[bounce_1s_ease-in-out_.2s_infinite]">.</span>
-        </p>
-      </div>
-
-      <video
-        ref={handleVideoRef}
-        className={`absolute inset-0 object-cover w-full h-full transition-opacity duration-1000 overflow-hidden ease-out ${
-          isVideoLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
-        playsInline
-        loop
-        autoPlay
-        muted
-        src={props.src}
-        onCanPlay={onLoadedData}
-      />
-    </div>
+    <video
+      ref={ref}
+      className={className}
+      width={width}
+      height={height}
+      style={{ aspectRatio: `${width} / ${height}` }}
+      poster={poster}
+      preload="none"
+      controls={controls}
+      playsInline
+      loop
+      muted
+    />
   );
 }

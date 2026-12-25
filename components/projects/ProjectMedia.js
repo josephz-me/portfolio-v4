@@ -1,108 +1,61 @@
-import TextLink from '../TextLink';
 import CardVideo from '../CardVideo';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
-import { useState, useSyncExternalStore } from 'react';
-import * as loadingCopy from '../loadingCopy';
-import Preloader from '../Preloader';
 import ProjectBody from './ProjectBody';
-import { twMerge } from 'tailwind-merge';
-import imageFade from '../imageFade.module.css';
-
-const emptySubscribe = () => () => {};
+import { cn } from '../../lib/utils';
 
 const bgColors = {
-  plane: [`bg-gray-200`],
+  plane: ['bg-gray-200'],
   skiff: ['bg-gray-200', 'bg-[#4F4C59]'],
   azuki: ['bg-[#EBEBE6]', 'bg-gray-800'],
-  metalink: 'bg-gray-700',
-  experiments: 'bg-white/[.15]',
+  metalink: ['bg-gray-700'],
+  experiments: ['bg-white/[.15]'],
 };
 
 export default function ProjectMedia(props) {
-  const router = useRouter();
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
-  const isClient = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
+  const colors = bgColors[useRouter().pathname.slice(1)];
+  const { pAll, pt, pr, pb, pl, large, src } = props;
+  const corners = cn(
+    pAll && 'rounded md:rounded-md',
+    pt && pl && 'rounded-tl md:rounded-tl-lg',
+    pt && pr && 'rounded-tr md:rounded-tr-lg',
+    pb && pl && 'rounded-bl md:rounded-bl-lg',
+    pb && pr && 'rounded-br-md md:rounded-br-lg'
   );
-  const [randomPhrase] = useState(() => loadingCopy.combineCopy());
-  const loadingPhrase = isClient ? randomPhrase : '';
-  const path = router.pathname.replace('/', '');
-  const background = Array.isArray(bgColors[path])
-    ? props.dark
-      ? bgColors[path][1]
-      : bgColors[path][0]
-    : bgColors[path];
-
-  //preloader
-  const handleImageLoad = e => {
-    setIsImageLoaded(true);
-  };
 
   return (
     <>
       <div
         id={props.id}
-        className={`block grid overflow-hidden col-start-1 col-end-13 transition duration-300
-          ${background}
-          ${props.large ? 'md:col-start-1' : 'md:col-start-5'}
-          ${
-            props.pl || props.pr || props.pt || props.pb || (props.pAll && isImageLoaded)
-              ? `border-solid border-neutral-800 border`
-              : ''
-          }
-          ${props.pAll ? 'p-4 md:p-10' : ''}
-          ${props.pl ? 'pl-4 md:pl-10' : ''}
-          ${props.pr ? 'pr-4 md:pr-10' : ''}
-          ${props.pb ? 'pb-4 md:pb-10' : ''}
-          ${props.pt ? 'pt-4 md:pt-10' : ''}
-      `}
+        className={cn(
+          'overflow-hidden col-start-1 col-end-13',
+          colors?.[props.dark ? 1 : 0],
+          !large && 'md:col-start-5',
+          (pl || pr || pt || pb || pAll) && 'border-solid border-neutral-800 border',
+          pAll && 'p-4 md:p-10',
+          pl && 'pl-4 md:pl-10',
+          pr && 'pr-4 md:pr-10',
+          pb && 'pb-4 md:pb-10',
+          pt && 'pt-4 md:pt-10'
+        )}
       >
         {props.isVideo ? (
           <CardVideo
-            hasControl={props.hasControl}
-            src={props.src}
-            poster={props.poster}
-            loadingPhrase={loadingPhrase}
-            pAll={props.pAll}
-            pt={props.pt}
-            pr={props.pr}
-            pl={props.pl}
-            pb={props.pb}
+            className={cn('w-full h-auto', corners)}
+            src={src}
+            controls={props.hasControl}
           />
         ) : (
-          <div className="relative">
-            <Preloader
-              dark={props.dark ? true : false}
-              loadingPhrase={loadingPhrase}
-              isContentLoaded={isImageLoaded}
-            />
-            <article
-              className={twMerge(
-                'z-10 w-full h-auto rounded-md text-[0px]',
-                !props.noShadow && 'shadow-2xl',
-                isImageLoaded ? imageFade.loaded : 'opacity-0'
-              )}
-            >
-              <Image
-                src={props.src}
-                layout={props.fill ? 'fill' : 'responsive'}
-                alt="image"
-                onLoadingComplete={() => {
-                  handleImageLoad();
-                }}
-                className={` 
-                  ${props.pAll ? 'rounded md:rounded-md' : ''}
-                  ${props.pt && props.pl ? 'rounded-tl md:rounded-tl-lg' : ''}
-                  ${props.pt && props.pr ? 'rounded-tr md:rounded-tr-lg' : ''}
-                  ${props.pb && props.pl ? 'rounded-bl md:rounded-bl-lg' : ''}
-                  ${props.pb && props.pr ? 'rounded-br-md md:rounded-br-lg' : ''}
-            `}
-              />
-            </article>
-          </div>
+          <Image
+            src={src}
+            alt={props.alt || ''}
+            className={cn('w-full h-auto', corners, !props.noShadow && 'shadow-2xl')}
+            sizes={
+              large
+                ? '(min-width: 1800px) 1776px, 100vw'
+                : '(min-width: 1800px) 1180px, (min-width: 768px) 66vw, calc(100vw - 24px)'
+            }
+          />
         )}
       </div>
       {props.children && <ProjectBody caption>{props.children}</ProjectBody>}

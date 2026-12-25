@@ -4,7 +4,7 @@ export default function ProjectTitle(props) {
   return (
     <div
       className={cn(
-        'col-span-full md:col-end-4 md:top-[5em] text-zinc-100',
+        'col-span-full md:col-end-4 md:top-[5em] self-start text-zinc-100',
         props.notSticky ? '' : 'md:sticky'
       )}
     >

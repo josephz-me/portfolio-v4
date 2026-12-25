@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Script from 'next/script';
 
 function Meta({
   title = 'Joseph Zhang – Interaction Designer',
@@ -38,13 +37,8 @@ function Meta({
       {/* Favicon & fonts */}
       <link key="favicon" rel="icon" href="/favicon.jpg" importance="low" />
       <link key="apple-touch-icon" rel="apple-touch-icon" href="/favicon.jpg" />
-      <link rel="stylesheet" href="https://use.typekit.net/liy8bpw.css"></link>
-      <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      ></link>
-      <link rel="stylesheet" href="https://use.typekit.net/liy8bpw.css"></link>
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-7T632FJ4W4"></script>
+      <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+      <link rel="stylesheet" href="https://use.typekit.net/liy8bpw.css" />
     </Head>
   );
 }

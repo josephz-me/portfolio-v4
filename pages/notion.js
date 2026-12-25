@@ -1,6 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
 import ProjectBody from '../components/projects/ProjectBody';
@@ -10,7 +7,7 @@ import LinkCard from '../components/projects/LinkCard';
 
 export default function notion() {
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero content="/project-covers/calendar-long.jpg" />
         <ProjectTitle role="Digital toolmaking">Notion</ProjectTitle>
@@ -34,6 +31,6 @@ export default function notion() {
           Notion Calendar
         </LinkCard>
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

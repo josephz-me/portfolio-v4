@@ -1,17 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
 import ProjectBody from '../components/projects/ProjectBody';
-import ProjectMedia from '../components/projects/ProjectMedia';
 import ProjectTitle from '../components/projects/ProjectTitle';
 import ProjectDetails from '../components/projects/ProjectDetails';
 import LinkCard from '../components/projects/LinkCard';
 
 export default function Cursor() {
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero isImage={true} content="/project-covers/cursor-long.jpg" />
         <ProjectTitle role="AI code editor">Cursor AI</ProjectTitle>
@@ -33,6 +29,6 @@ export default function Cursor() {
           X.com
         </LinkCard>
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

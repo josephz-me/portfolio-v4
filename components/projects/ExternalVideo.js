@@ -1,17 +1,11 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
-import Link from 'next/link';
-
-export default function ExternalVideo(props) {
+export default function ExternalVideo({ url }) {
   return (
-    <div
-      className={`relative w-full overflow-hidden pt-[60.8%] grid md:col-start-5 col-start-1 col-end-13`}
-    >
-      <iframe
-        className="absolute top-0 left-0 right-0 bottom-0 w-full h-full border-none"
-        src={props.url}
-      ></iframe>
-    </div>
+    <iframe
+      className="col-span-full md:col-start-5 w-full aspect-video"
+      title="Project video"
+      loading="lazy"
+      src={url}
+      allowFullScreen
+    />
   );
 }

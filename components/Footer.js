@@ -1,22 +1,9 @@
 import GridContainer from './GridContainer';
-import React, { useState, useEffect } from 'react';
 import TextLink from './TextLink';
-import { useRouter } from 'next/router';
 const GLOBAL_SPACING = 'pb-16 pt-4';
 const BREAKPOINT = 'col-start-1 col-end-13';
 
 export default function Footer() {
-  const pageName = useRouter().asPath;
-  const [updatedTime, setUpdatedTime] = useState('...');
-
-  useEffect(() => {
-    fetch('https://api.github.com/repos/josephz-me/portfolio-v4/commits?per_page=1')
-      .then(res => res.json())
-      .then(res => {
-        setUpdatedTime(res[0].commit.author.date);
-      });
-  }, []);
-
   return (
     <footer
       className={` flex flex-col items-center body bg-[#1C1C1C] dot-grid z-[1] w-full sticky bottom-0 text-zinc-100`}
@@ -28,7 +15,7 @@ export default function Footer() {
               v4.3.0
             </p>
             <p className="self-center px-2 pt-1 pb-[2px] mono uppercase text-zinc-600">
-              {`Last updated ${updatedTime.substring(0, updatedTime.indexOf('T'))}`}{' '}
+              Last updated {process.env.NEXT_PUBLIC_UPDATED_DATE}
             </p>
           </span>
         </div>

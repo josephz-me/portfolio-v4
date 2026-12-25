@@ -1,9 +1,3 @@
-import Head from 'next/head';
-import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import TextLink from '../components/TextLink';
-import Link from 'next/link';
 import ProjectMedia from '../components/projects/ProjectMedia';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
@@ -21,7 +15,7 @@ import filters from '../public/work/plane/filters.jpg';
 
 export default function Plane() {
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero content="/project-covers/plane.jpg" />
         <ProjectTitle role="Productivity">Plane</ProjectTitle>
@@ -46,6 +40,6 @@ export default function Plane() {
         <ProjectMedia noShadow pt pr src={displaySort}></ProjectMedia>
         <ProjectMedia noShadow pt pr src={calendar}></ProjectMedia>
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

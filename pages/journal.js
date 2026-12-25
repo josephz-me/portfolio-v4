@@ -1,12 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import GridContainer from '../components/GridContainer';
-import ProjectTitle from '../components/projects/ProjectTitle';
-import Image from 'next/image';
-import Preloader from '../components/Preloader';
-import imageFade from '../components/imageFade.module.css';
+import RemoteImage from '../components/RemoteImage';
 import { cn } from '../lib/utils';
 import { DateTime } from 'luxon';
-import { queryNotionDatabase } from '../lib/notion';
+import { getJournalBlocks, queryNotionDatabase } from '../lib/notion';
 
 /*
 function LocationMap({ className, isActive, coordinates, googleMapsUrl }) {
@@ -133,515 +130,259 @@ function LocationMap({ className, isActive, coordinates, googleMapsUrl }) {
 }
 */
 
-function JournalImage({ src, alt }) {
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
+function formatDate(date) {
+  const start = DateTime.fromISO(date.start, { setZone: true, locale: 'en-US' });
+  const end = date.end && DateTime.fromISO(date.end, { setZone: true, locale: 'en-US' });
+  let label = start.toFormat('MMM d, yyyy');
+  if (end && !start.hasSame(end, 'day')) {
+    label = `${start.toFormat('MMM d')} – ${end.toFormat('MMM d, yyyy')}`;
+  }
+  if (date.start.includes('T')) {
+    label += ' • ' + start.toFormat('h:mm a');
+    if (end) label += ' – ' + end.toFormat('h:mm a');
+  }
+  return { year: start.year, monthDay: start.toFormat('MM.dd'), label };
+}
 
-  return (
-    <div className="relative w-full aspect-[3/4]">
-      <Preloader isContentLoaded={isImageLoaded} hideTextMobile={true} />
-      <Image
-        src={src}
-        fill
-        alt={alt}
-        sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-        unoptimized={true}
-        className={cn('object-cover', isImageLoaded ? imageFade.loaded : 'opacity-0')}
-        onLoad={() => setIsImageLoaded(true)}
-      />
-    </div>
-  );
+function mediaSource(block) {
+  const media = block[block.type];
+  return media.file?.url || media.external?.url;
 }
 
 export async function getStaticProps() {
-  if (!process.env.NOTION_API_KEY) {
-    throw new Error('NOTION_API_KEY is not defined in environment variables');
-  }
-  if (!process.env.NOTION_TASKS_ID) {
-    throw new Error('NOTION_TASKS_ID is not defined in environment variables');
-  }
+  const { results } = await queryNotionDatabase(process.env.NOTION_TASKS_ID);
+  const pages = results
+    .filter(page => page.properties.Date.date?.start && page.properties.Name.title.length)
+    .sort(
+      (a, b) => Date.parse(b.properties.Date.date.start) - Date.parse(a.properties.Date.date.start)
+    );
+  const blocks = await getJournalBlocks(pages.map(page => page.id));
+  const sources = {};
+  let expiresAt = null;
 
-  try {
-    const databaseResponse = await queryNotionDatabase(process.env.NOTION_TASKS_ID);
-
-    console.log('Notion database response:', databaseResponse.results);
-
-    // Only include essential metadata in the initial props
-    const entries = databaseResponse.results.map(page => ({
-      id: page.id,
-      properties: page.properties,
-    }));
-
-    console.log('Processed entries:', entries);
-
+  const entries = pages.map(({ id, properties }, index) => {
+    const paragraphs = [];
+    const media = [];
+    for (const block of blocks[index].content) {
+      if (block.type === 'paragraph' && block.paragraph.rich_text.length) {
+        paragraphs.push(
+          block.paragraph.rich_text.map(({ plain_text, annotations }) => ({
+            text: plain_text,
+            bold: annotations.bold,
+            italic: annotations.italic,
+          }))
+        );
+      }
+      if (!['image', 'video'].includes(block.type) || !mediaSource(block)) continue;
+      const item = block[block.type];
+      media.push({ id: block.id, type: block.type, alt: item.caption[0]?.plain_text || '' });
+      sources[block.id] = mediaSource(block);
+      if (item.file?.expiry_time) {
+        const expiry = Date.parse(item.file.expiry_time);
+        expiresAt = expiresAt === null ? expiry : Math.min(expiresAt, expiry);
+      }
+    }
     return {
-      props: {
-        notionData: entries,
-        meta: {
-          title: 'Joseph Zhang – Journal',
-          description: 'A visual collection of special moments and experiences',
-          image: '/metadata/journal.jpg',
-        },
-      },
-      revalidate: 1,
+      id,
+      title: properties.Name.title[0].plain_text,
+      ...formatDate(properties.Date.date),
+      paragraphs,
+      media,
     };
-  } catch (error) {
-    throw error;
-  }
+  });
+
+  return {
+    props: {
+      entries,
+      sources,
+      expiresAt,
+      meta: {
+        title: 'Joseph Zhang – Journal',
+        description: 'A visual collection of special moments and experiences',
+        image: '/metadata/journal.jpg',
+      },
+    },
+    revalidate: 300,
+  };
 }
 
-function getMediaGridClassName(count) {
-  if (count === 8) {
-    return 'grid-cols-4';
-  }
-  if (count === 6) {
-    return 'grid-cols-3';
-  }
-  if (count % 2 === 0) {
-    return 'grid-cols-2';
-  }
-  return 'grid-cols-3';
-}
-
-export default function Journal(props) {
-  const [entries, setEntries] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [isVisible, setIsVisible] = useState(true);
-  const [activeYearId, setActiveYearId] = useState(null);
-  const [isScrolling, setIsScrolling] = useState(false);
-
-  // Set to false during development to always fetch fresh data
-  const useLocalCache = true;
+function useMediaSources(entries, sources, expiresAt) {
+  const [urls, setUrls] = useState(() => (!expiresAt || Date.now() < expiresAt ? sources : null));
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const fetchContent = async () => {
-      // Fetch all entries
-      const journalEntries = props.notionData;
-      const ids = journalEntries.map(entry => entry.id);
+    if (!expiresAt) return;
+    const controller = new AbortController();
+    let timer;
 
-      // Create cache key based on the IDs
-      const cacheKey = `journal-blocks-${ids.sort().join('-')}`;
-      const cacheExpiry = 5 * 60 * 1000; // 5 minutes in milliseconds
-
-      // Check for cached data only if useLocalCache is true
-      if (useLocalCache) {
-        try {
-          const cached = localStorage.getItem(cacheKey);
-          const cacheTimestamp = localStorage.getItem(`${cacheKey}-timestamp`);
-
-          if (cached && cacheTimestamp) {
-            const isExpired = Date.now() - parseInt(cacheTimestamp) > cacheExpiry;
-
-            if (!isExpired) {
-              console.log('Using cached journal data');
-              const cachedData = JSON.parse(cached);
-
-              // Merge cached content into entries
-              const entriesWithContent = journalEntries.map(entry => ({
-                ...entry,
-                content: cachedData.find(r => r.id === entry.id)?.content || [],
-              }));
-
-              setEntries(entriesWithContent);
-              setLoading(false);
-              setIsVisible(false);
-              return;
-            }
-          }
-        } catch (error) {
-          console.warn('Error reading from cache:', error);
-        }
-      }
-
+    // ISR can serve an older page on the first visit after a quiet period.
+    async function refresh() {
       try {
-        console.log('Fetching fresh journal data from API');
         const res = await fetch('/api/journal-blocks', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ids }),
+          body: JSON.stringify({ ids: entries.map(entry => entry.id) }),
+          signal: controller.signal,
         });
-
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-
+        if (!res.ok) throw new Error('Could not refresh journal media');
         const { results } = await res.json();
-
-        // Cache the results only if useLocalCache is true
-        if (useLocalCache) {
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify(results));
-            localStorage.setItem(`${cacheKey}-timestamp`, Date.now().toString());
-          } catch (error) {
-            console.warn('Error saving to cache:', error);
+        const urls = {};
+        for (const { content } of results) {
+          for (const block of content) {
+            if (block.type === 'image' || block.type === 'video')
+              urls[block.id] = mediaSource(block);
           }
         }
-
-        // Merge content into entries
-        const entriesWithContent = journalEntries.map(entry => ({
-          ...entry,
-          content: results.find(r => r.id === entry.id)?.content || [],
-        }));
-
-        setEntries(entriesWithContent);
-      } catch (error) {
-        console.error('Error fetching journal content:', error);
-      } finally {
-        setLoading(false);
-        // Remove delay for faster development experience
-        setIsVisible(false);
+        if (controller.signal.aborted) return;
+        const partial = results.some(result => result.error);
+        setUrls(previous => ({ ...previous, ...urls }));
+        setFailed(partial);
+        timer = setTimeout(refresh, partial ? 60000 : 50 * 60 * 1000);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
       }
-    };
+    }
 
-    fetchContent();
-  }, [props.notionData]);
+    timer = setTimeout(refresh, Math.max(0, expiresAt - Date.now() - 60000));
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [entries, expiresAt]);
+
+  return { urls, failed };
+}
+
+function mediaGrid(count) {
+  if (count === 1) return ['grid-cols-1', '(min-width: 768px) 75vw, 100vw'];
+  if (count === 8) return ['grid-cols-2 md:grid-cols-4', '(min-width: 768px) 19vw, 50vw'];
+  if (count === 6 || count % 2) return ['grid-cols-3', '(min-width: 768px) 25vw, 33vw'];
+  return ['grid-cols-2', '(min-width: 768px) 38vw, 50vw'];
+}
+
+const Entry = memo(function Entry({ entry, urls }) {
+  const ref = useRef(null);
+  const [nearby, setNearby] = useState(false);
+  // Avoid expanding every signed URL into a full srcset during initial render.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([target]) => {
+        if (target.isIntersecting) {
+          setNearby(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '800px 0px' }
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const [columns, sizes] = mediaGrid(entry.media.length);
+  return (
+    <article ref={ref} id={entry.id} className="pb-12 md:pb-16 text-white">
+      <div className="pb-2 md:w-1/2">
+        <h1 className="body mb-1">{entry.title}</h1>
+        <p className="caption opacity-40">{entry.label}</p>
+        {entry.paragraphs.map((line, index) => (
+          <p key={index} className="body pt-2">
+            {line.map(({ text, bold, italic }, i) => (
+              <span key={i} className={cn(bold && 'font-bold', italic && 'italic')}>
+                {text}
+              </span>
+            ))}
+          </p>
+        ))}
+      </div>
+      {entry.media.length > 0 && (
+        <div className={cn('grid mt-2 gap-2 md:gap-4', columns)}>
+          {entry.media.map(({ id, type, alt }) => (
+            <div key={id} className="relative aspect-[3/4] bg-white/[.03]">
+              {nearby &&
+                urls?.[id] &&
+                (type === 'image' ? (
+                  <RemoteImage src={urls[id]} alt={alt} sizes={sizes} className="object-cover" />
+                ) : (
+                  <video className="w-full h-full" src={urls[id]} controls preload="none" />
+                ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+});
+
+function Contents({ entries }) {
+  const [active, setActive] = useState(entries[0]?.id);
 
   useEffect(() => {
-    let currentActiveId = null;
-
+    const elements = entries.map(({ id }) => document.getElementById(id));
     const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
-            // Only consider elements in the upper half of the viewport
-            const rect = entry.boundingClientRect;
-            if (rect.top < window.innerHeight / 2 && !isScrolling) {
-              currentActiveId = entry.target.id;
-              setActiveYearId(currentActiveId);
-              console.log('currentActiveId', currentActiveId);
-            }
-          }
-        });
+      changes => {
+        for (const change of changes) {
+          if (change.isIntersecting) setActive(change.target.id);
+        }
       },
-      {
-        root: null,
-        rootMargin: '-80px 0px -50% 0px', // Offset for header and only consider upper half
-        threshold: 0.5,
-      }
+      { rootMargin: '-80px 0px -65% 0px' }
     );
-
-    // Observe all entry elements
-    document.querySelectorAll('[id]').forEach(el => {
-      observer.observe(el);
-    });
-
+    elements.forEach(element => observer.observe(element));
     return () => observer.disconnect();
-  }, [entries, isScrolling]); // Add isScrolling to dependencies
-
-  const orderedEntries = [...entries].sort((a, b) => {
-    const dateA = new Date(a.properties.Date.date.start);
-    const dateB = new Date(b.properties.Date.date.start);
-    return dateB - dateA;
-  });
-
-  // Group entries by year
-  const entriesByYear = orderedEntries.reduce((acc, entry) => {
-    const year = new Date(entry.properties.Date.date.start).getFullYear();
-    if (!acc[year]) {
-      acc[year] = [];
-    }
-    acc[year].push(entry);
-    return acc;
-  }, {});
-
-  /*
-  // Derive active entry when activeYearId or entries change
-  const activeEntry = activeYearId
-    ? orderedEntries.find(entry => {
-        const title = entry.properties.Name.title[0].plain_text;
-        const entryId = title.toLowerCase().replace(/\s+/g, '-');
-        return entryId === activeYearId;
-      }) || null
-    : null;
-
-  // Get location URL from active entry
-  const getActiveEntryLocationUrl = () => {
-    return activeEntry?.properties?.Location?.url || null;
-  };
-  */
-
-  const scrollToEntry = id => {
-    const element = document.getElementById(id);
-    if (element) {
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - 77;
-      const currentScroll = window.pageYOffset;
-
-      setActiveYearId(id);
-      setIsScrolling(true);
-
-      if (Math.abs(currentScroll - offsetPosition) < 5) {
-        // Find the year of the current entry
-        const year = Object.keys(entriesByYear).find(year =>
-          entriesByYear[year].some(entry => {
-            const title = entry.properties.Name.title[0].plain_text;
-            const entryId = title.toLowerCase().replace(/\s+/g, '-');
-            return entryId === id;
-          })
-        );
-      } else {
-        // Use a faster scroll speed
-        const scrollOptions = {
-          top: offsetPosition,
-          behavior: 'smooth',
-        };
-
-        // Add scroll listener with timeout
-        let scrollTimeout;
-        const handleScroll = () => {
-          clearTimeout(scrollTimeout);
-          scrollTimeout = setTimeout(() => {
-            setIsScrolling(false);
-            window.removeEventListener('scroll', handleScroll);
-          }, 100); // Wait for 150ms of no scrolling before considering it ended
-        };
-        window.addEventListener('scroll', handleScroll);
-
-        window.scrollTo(scrollOptions);
-      }
-    }
-  };
+  }, [entries]);
 
   return (
-    <main className="relative">
-      {/* Full page preloader overlay */}
-      <div
-        className={cn(
-          'fixed inset-0 main-bg z-50 transition-opacity duration-150 flex items-center justify-center',
-          isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        )}
-      >
-        <Preloader isContentLoaded={false} hideBackground={true} />
-      </div>
-
-      <GridContainer>
-        {/* Table of Contents */}
-        <div className="justify-between overflow-y-auto col-start-1 col-end-4 sticky flex-col hidden md:flex top-[79px] h-[calc(100vh-80px)]">
-          <nav className="flex flex-col">
-            {Object.entries(entriesByYear)
-              .sort((a, b) => parseInt(b[0]) - parseInt(a[0])) // Sort years descending
-              .map(([year, yearEntries]) => (
-                <div key={year} className={`mb-4`}>
-                  <h3 className="caption text-white opacity-60 mb-2">{year}</h3>
-                  <div className={cn('flex flex-col')}>
-                    {yearEntries.map(entry => {
-                      const title = entry.properties.Name.title[0].plain_text;
-                      const id = title.toLowerCase().replace(/\s+/g, '-');
-
-                      // Format date as MM.DD
-                      const entryDateTime = DateTime.fromISO(entry.properties.Date.date.start);
-                      const monthDay = entryDateTime.toFormat('MM.dd');
-
-                      let isActiveEntry = activeYearId === id;
-                      return (
-                        <button
-                          key={id}
-                          onClick={() => scrollToEntry(id)}
-                          className={cn(
-                            'relative w-full group gap-2 h-auto flex items-center justify-center'
-                          )}
-                        >
-                          {/* horizontal bar */}
-                          <div
-                            className={cn(
-                              ' duration-100 transition-all group-hover:w-12 h-[2px] rounded-full group-active:bg-yellow-300',
-                              isActiveEntry
-                                ? 'bg-yellow-300 w-9 group-active:w-[46px]'
-                                : 'w-10 bg-white/20 hover:bg-white group-hover:bg-white group-active:w-8'
-                            )}
-                          />
-
-                          <p
-                            className={cn(
-                              'inline body w-full text-white text-left opacity-0 group-hover:opacity-100 truncate',
-                              isActiveEntry && 'group-active:text-yellow-300'
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                'text-yellow-300 mr-1',
-                                isActiveEntry && 'group-active:text-yellow-300'
-                              )}
-                            >
-                              {monthDay}
-                            </span>
-                            <span
-                              className={cn(
-                                'body text-white'
-                                // isActiveEntry && 'group-active:hidden'
-                              )}
-                            >
-                              {title}
-                            </span>
-                            {/* <span
-                              className={cn(
-                                'body text-white hidden',
-                                isActiveEntry && 'group-active:inline-block'
-                              )}
-                            >
-                              Entry already pinned
-                            </span> */}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-          </nav>
-
-          {/* <div className="group w-[90%] aspect-square relative overflow-hidden mb-4 flex-shrink-0">
-            <a
-              href={activeEntry?.properties?.Location?.url || null}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full h-full cursor-pointer"
-            >
-              <LocationMap
-                googleMapsUrl={activeEntry?.properties?.Location?.url || null}
-                className="duration-1000 transition-all ease-out group-hover:opacity-80 group-hover:scale-[1.02] aspect-square w-full h-full"
-              />
-              <div
-                className=" absolute left-0 right-0 bottom-0 top-0"
-                style={{
-                  background: 'radial-gradient(circle, rgba(17,17,17,0) 0%, rgba(17,17,17,1) 70%)',
-                }}
-              />
-            </a>
-          </div> */}
+    <nav className="overflow-y-auto col-start-1 col-end-4 sticky hidden md:block top-20 h-[calc(100dvh-6rem)]">
+      {entries.map(({ id, title, monthDay, year }, index) => (
+        <div key={id}>
+          {year !== entries[index - 1]?.year && (
+            <h3 className={cn('caption text-white opacity-60 mb-2', index > 0 && 'mt-4')}>
+              {year}
+            </h3>
+          )}
+          <button
+            className="w-full group gap-2 flex items-center text-left"
+            onClick={() => {
+              setActive(id);
+              document.getElementById(id).scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
+              });
+            }}
+          >
+            <span
+              className={cn(
+                'shrink-0 transition-all group-hover:w-12 h-[2px] rounded-full',
+                active === id ? 'bg-yellow-300 w-9' : 'w-10 bg-white/20 group-hover:bg-white'
+              )}
+            />
+            <span className="body text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 truncate">
+              <span className="text-yellow-300 mr-1">{monthDay}</span>
+              {title}
+            </span>
+          </button>
         </div>
+      ))}
+    </nav>
+  );
+}
 
-        {/* Main Content */}
+export default function Journal({ entries, sources, expiresAt }) {
+  const { urls, failed } = useMediaSources(entries, sources, expiresAt);
+
+  return (
+    <main>
+      <GridContainer>
+        <Contents entries={entries} />
         <div className="col-start-1 col-end-13 md:col-start-4 pt-6">
-          {orderedEntries.map((entry, index) => {
-            const EntryTitle = entry.properties.Name.title[0].plain_text;
-            const EntryDate = entry.properties.Date.date;
-            const entryId = EntryTitle.toLowerCase().replace(/\s+/g, '-');
-
-            const hasTimeComponent = /T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2}$/.test(
-              EntryDate.start
-            );
-
-            // Parse the date string to extract timezone offset
-            const timezoneMatch = EntryDate.start.match(/([+-]\d{2}:\d{2})$/);
-            const timezoneOffset = timezoneMatch ? timezoneMatch[1] : null;
-
-            // Convert to Luxon DateTime with timezone, preserving the original timezone
-            const startDateTime = DateTime.fromISO(EntryDate.start, { zone: 'UTC' }).setZone(
-              timezoneOffset || 'UTC'
-            );
-            const endDateTime = DateTime.fromISO(EntryDate.end, { zone: 'UTC' }).setZone(
-              timezoneOffset || 'UTC'
-            );
-
-            let formattedDate = startDateTime.toLocaleString({
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            });
-
-            // If end date exists and is different from start date, show range
-            if (EntryDate.end && !startDateTime.hasSame(endDateTime, 'day')) {
-              formattedDate = `${startDateTime.toLocaleString({ month: 'short', day: 'numeric' })} – ${endDateTime.toLocaleString({ month: 'short', day: 'numeric', year: 'numeric' })}`;
-            }
-
-            // Only format and show time if it exists in the original date
-            const timeDisplay = hasTimeComponent ? (
-              <>
-                {startDateTime
-                  .toLocaleString({
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true,
-                  })
-                  .replace(' ', '\u2009')}
-                {' – '}
-                {endDateTime
-                  .toLocaleString({
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true,
-                  })
-                  .replace(' ', '\u2009')}
-              </>
-            ) : null;
-
-            const AllBlocks = entry.content;
-            const TextBlocks = AllBlocks.filter(block => {
-              return block.type === 'paragraph' && block.paragraph.rich_text.length > 0;
-            });
-            const MediaBlocks = AllBlocks.filter(block => {
-              return block.type === 'image' || block.type === 'video';
-            });
-
-            return (
-              <div className="pb-12 md:pb-16" key={entryId}>
-                <div id={entryId} className="text-white grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="pb-2">
-                    {/* title */}
-                    <h1 className="body mb-1">{EntryTitle}</h1>
-                    {/* date */}
-                    <p className="caption opacity-40">
-                      {formattedDate}
-                      {timeDisplay && <> • {timeDisplay}</>}
-                    </p>
-                    {/* text */}
-                    {TextBlocks.map(block => {
-                      if (block.type === 'paragraph') {
-                        // Only render if there is text content
-                        if (
-                          block.paragraph.rich_text.length > 0 &&
-                          block.paragraph.rich_text[0]?.plain_text
-                        ) {
-                          return (
-                            <p
-                              key={block.id}
-                              className={cn(
-                                'body pt-2 text-white',
-                                block.paragraph.rich_text[0]?.annotations?.bold && 'font-bold',
-                                block.paragraph.rich_text[0]?.annotations?.italic && 'italic'
-                              )}
-                            >
-                              {block.paragraph.rich_text[0].plain_text}
-                            </p>
-                          );
-                        }
-                        return <p key={block.id}></p>; // Empty paragraph
-                      }
-                      return null; // Handle any other block types
-                    })}
-                  </div>
-                </div>
-
-                {/* image */}
-                {MediaBlocks.length > 0 && (
-                  <div className={cn('grid mt-2 gap-4', getMediaGridClassName(MediaBlocks.length))}>
-                    {MediaBlocks.map(block => {
-                      if (block.type === 'image') {
-                        return (
-                          <JournalImage
-                            key={block.id}
-                            src={block.image.file.url}
-                            alt={block.image.caption[0]?.plain_text || ''}
-                          />
-                        );
-                      }
-                      if (block.type === 'video') {
-                        return (
-                          <video
-                            className="mt-4"
-                            key={block.id}
-                            src={block.video.file.url}
-                            controls
-                          />
-                        );
-                      }
-                      return null;
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {failed && (
+            <p role="alert" className="body text-white">
+              Could not refresh photos. Reload to try again.
+            </p>
+          )}
+          {entries.map(entry => (
+            <Entry key={entry.id} entry={entry} urls={urls} />
+          ))}
         </div>
       </GridContainer>
     </main>
