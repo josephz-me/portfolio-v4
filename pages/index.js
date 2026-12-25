@@ -6,6 +6,7 @@ import Compose from '../public/work/skiff/compose-modal.jpg';
 import Brain from '../public/project-covers/natural.jpg';
 import Azuki from '../public/project-covers/azuki.jpg';
 import Cursor from '../public/project-covers/cursor.jpg';
+import Cognition from '../public/project-covers/cognition.jpg';
 import NotionCalendar from '../public/project-covers/notion-calendar.jpg';
 import AIGA from '../public/project-covers/aiga-square.jpg';
 import Experiments from '../public/work/experiments/LE-1.jpg';
@@ -27,8 +28,11 @@ export default function Home() {
               I design software with the belief it&apos;s one of the most malleable mediums we have.
               At the moment, I&apos;m interested in how tools connect with each other, how they act
               on our behalf, and how we interact with them across different modes. I currently lead
-              Design at <TextLink link="https://cognition.ai/">Cognition</TextLink>, an applied
-              research lab building AI tooling for software creation. I studied{' '}
+              Design at{' '}
+              <TextLink sameTab link="/cognition">
+                Cognition
+              </TextLink>
+              , an applied research lab building AI tooling for software creation. I studied{' '}
               <TextLink link="https://design.cmu.edu/">Communication Design</TextLink> and{' '}
               <TextLink link="https://www.hcii.cmu.edu/">Human-Computer Interaction</TextLink> at
               Carnegie Mellon University, an experience I hold fondly and will cherish for the rest
@@ -83,6 +87,13 @@ export default function Home() {
           {/* COLUMN 1 */}
 
           <div className={`flex flex-col ${gapValue}`}>
+            <ProjectCard
+              preload
+              title="Cognition"
+              description="Head of Design"
+              link="/cognition"
+              content={Cognition}
+            />
             <ProjectCard
               preload
               title="Notion"
