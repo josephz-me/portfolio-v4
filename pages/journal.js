@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import GridContainer from '../components/GridContainer';
 import ProjectTitle from '../components/projects/ProjectTitle';
 import Image from 'next/image';
@@ -7,6 +7,7 @@ import { cn } from '../lib/utils';
 import { DateTime } from 'luxon';
 import { queryNotionDatabase } from '../lib/notion';
 
+/*
 function LocationMap({ className, isActive, coordinates, googleMapsUrl }) {
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -129,6 +130,7 @@ function LocationMap({ className, isActive, coordinates, googleMapsUrl }) {
     </div>
   );
 }
+*/
 
 function JournalImage({ src, alt }) {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
@@ -343,6 +345,7 @@ export default function Journal(props) {
     return acc;
   }, {});
 
+  /*
   // Derive active entry when activeYearId or entries change
   const activeEntry = activeYearId
     ? orderedEntries.find(entry => {
@@ -356,6 +359,7 @@ export default function Journal(props) {
   const getActiveEntryLocationUrl = () => {
     return activeEntry?.properties?.Location?.url || null;
   };
+  */
 
   const scrollToEntry = id => {
     const element = document.getElementById(id);
@@ -487,7 +491,7 @@ export default function Journal(props) {
               ))}
           </nav>
 
-          <div className="group w-[90%] aspect-square relative overflow-hidden mb-4 flex-shrink-0">
+          {/* <div className="group w-[90%] aspect-square relative overflow-hidden mb-4 flex-shrink-0">
             <a
               href={activeEntry?.properties?.Location?.url || null}
               target="_blank"
@@ -505,7 +509,7 @@ export default function Journal(props) {
                 }}
               />
             </a>
-          </div>
+          </div> */}
         </div>
 
         {/* Main Content */}
