@@ -1,4 +1,4 @@
-import React, { act, useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import GridContainer from '../components/GridContainer';
 import { Client } from '@notionhq/client';
 import ProjectTitle from '../components/projects/ProjectTitle';
@@ -211,7 +211,6 @@ export default function Journal(props) {
   const [loading, setLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(true);
   const [activeYearId, setActiveYearId] = useState(null);
-  const [activeEntry, setActiveEntry] = useState(null);
   const [isScrolling, setIsScrolling] = useState(false);
 
   // Set to false during development to always fetch fresh data
@@ -348,28 +347,14 @@ export default function Journal(props) {
     return acc;
   }, {});
 
-  // Update active entry when activeYearId changes
-  useEffect(() => {
-    if (!activeYearId || !entriesByYear) {
-      setActiveEntry(null);
-      return;
-    }
-
-    // Find the active entry across all years
-    for (const yearEntries of Object.values(entriesByYear)) {
-      const foundEntry = yearEntries.find(entry => {
+  // Derive active entry when activeYearId or entries change
+  const activeEntry = activeYearId
+    ? orderedEntries.find(entry => {
         const title = entry.properties.Name.title[0].plain_text;
         const entryId = title.toLowerCase().replace(/\s+/g, '-');
         return entryId === activeYearId;
-      });
-
-      if (foundEntry) {
-        setActiveEntry(foundEntry);
-        return;
-      }
-    }
-    setActiveEntry(null);
-  }, [activeYearId, entriesByYear]);
+      }) || null
+    : null;
 
   // Get location URL from active entry
   const getActiveEntryLocationUrl = () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence, SwitchLayoutGroupContext } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
@@ -26,10 +26,6 @@ const container = {
 
 export default function PixelPush() {
   const [scrollY, setScrollY] = useState(0);
-
-  Number.prototype.map = function (in_min, in_max, out_min, out_max) {
-    return ((this - in_min) * (out_max - out_min)) / (in_max - in_min) + out_min;
-  };
 
   useEffect(() => {
     const handleScroll = () => {

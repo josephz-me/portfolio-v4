@@ -1,12 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  turbopack: {},
   images: {
     formats: ['image/avif', 'image/webp'],
-    domains: [
-      'images.isbndb.com',
-      'm.media-amazon.com',
-      'prod-files-secure.s3.us-west-2.amazonaws.com',
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.isbndb.com' },
+      { protocol: 'https', hostname: 'm.media-amazon.com' },
+      { protocol: 'https', hostname: 'prod-files-secure.s3.us-west-2.amazonaws.com' },
     ],
   },
   webpack: (config, { dev, isServer }) => {

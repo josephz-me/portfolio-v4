@@ -1,20 +1,9 @@
 import Image from 'next/image';
-import React, { useState, useRef, useEffect } from 'react';
-import * as loadingCopy from './loadingCopy';
+import React, { useState, useRef } from 'react';
 import Preloader from './Preloader';
-
-const bgColors = {
-  skiff: ['bg-gray-200', 'bg-[#4F4C59]'],
-  azuki: ['bg-[#EBEBE6]', 'bg-gray-800'],
-  metalink: 'bg-gray-700',
-  experiments: 'bg-white/[.15]',
-};
 
 export default function ProjectMedia(props) {
   const [isContentLoaded, setIsContentLoaded] = useState(false);
-  const [loadingPhrase, setLoadingPhrase] = useState('');
-  const [background, setBackground] = useState();
-  const [path, setPath] = useState();
   const vidRef = useRef(null);
   const [videoDimensions, setVideoDimensions] = useState({
     width: 0,
@@ -35,19 +24,12 @@ export default function ProjectMedia(props) {
     setIsContentLoaded(true);
   };
 
-  useEffect(() => {
-    setPath(window.location.pathname.replace('/', ''));
-    setLoadingPhrase(loadingCopy.combineCopy());
-  }, []);
-
-  useEffect(() => {
-    // determineBackground();
-    if (Array.isArray(bgColors[path])) {
-      props.dark ? setBackground(bgColors[path][1]) : setBackground(bgColors[path][0]);
-    } else {
-      setBackground(bgColors[path]);
+  const handleVideoRef = node => {
+    vidRef.current = node;
+    if (node && node.readyState >= 3) {
+      setIsContentLoaded(true);
     }
-  }, [path]);
+  };
 
   return (
     <div className={`${props.className} relative w-full overflow-hidden`}>
@@ -58,7 +40,7 @@ export default function ProjectMedia(props) {
       >
         {props.isVideo ? (
           <video
-            ref={vidRef}
+            ref={handleVideoRef}
             className={`object-cover overflow-hidden w-full h-full transition duration-1000 ease-out`}
             playsInline
             loop
@@ -80,7 +62,7 @@ export default function ProjectMedia(props) {
           />
         )}
       </article>
-      <Preloader loadingPhrase={loadingPhrase} isContentLoaded={isContentLoaded} />
+      <Preloader isContentLoaded={isContentLoaded} />
     </div>
   );
 }

@@ -1,14 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import * as loadingCopy from './loadingCopy';
 import { twMerge } from 'tailwind-merge';
 
-export default function Preloader(props) {
-  const [loadingPhrase, setLoadingPhrase] = useState('Loading...');
+const emptySubscribe = () => () => {};
 
-  // create preloader text
-  useEffect(() => {
-    setLoadingPhrase(loadingCopy.combineCopy());
-  }, []);
+export default function Preloader(props) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const [randomPhrase] = useState(() => loadingCopy.combineCopy());
+  const loadingPhrase = isClient ? randomPhrase : 'Loading...';
 
   return (
     <div
