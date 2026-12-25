@@ -6,6 +6,7 @@ import Compose from '../public/work/skiff/compose-modal.jpg';
 import Brain from '../public/project-covers/natural.jpg';
 import Azuki from '../public/project-covers/azuki.jpg';
 import Cursor from '../public/project-covers/cursor.jpg';
+import Cognition from '../public/project-covers/cognition.jpg';
 import NotionCalendar from '../public/project-covers/notion-calendar.jpg';
 import AIGA from '../public/project-covers/aiga-square.jpg';
 import Experiments from '../public/work/experiments/LE-1.jpg';
@@ -86,6 +87,13 @@ export default function Home() {
           {/* COLUMN 1 */}
 
           <div className={`flex flex-col ${gapValue}`}>
+            <ProjectCard
+              preload
+              title="Cognition"
+              description="Head of Design"
+              link="/cognition"
+              content={Cognition}
+            />
             <ProjectCard
               preload
               title="Notion"
