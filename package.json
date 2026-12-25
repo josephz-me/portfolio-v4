@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@next/third-parties": "^16.5.3",
-    "@notionhq/client": "^2.2.14",
+    "@notionhq/client": "^5.35.2",
     "@react-spring/web": "^10.1.2",
     "@tailwindcss/postcss": "^4.1.10",
     "framer-motion": "^15.0.3",

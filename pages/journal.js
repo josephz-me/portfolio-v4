@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import GridContainer from '../components/GridContainer';
-import { Client } from '@notionhq/client';
 import ProjectTitle from '../components/projects/ProjectTitle';
 import Image from 'next/image';
 import Preloader from '../components/Preloader';
 import { cn } from '../lib/utils';
 import { DateTime } from 'luxon';
+import { queryNotionDatabase } from '../lib/notion';
 
 function LocationMap({ className, isActive, coordinates, googleMapsUrl }) {
   const mapRef = useRef(null);
@@ -161,11 +161,7 @@ export async function getStaticProps() {
   }
 
   try {
-    const notion = new Client({ auth: process.env.NOTION_API_KEY });
-
-    const databaseResponse = await notion.databases.query({
-      database_id: process.env.NOTION_TASKS_ID,
-    });
+    const databaseResponse = await queryNotionDatabase(process.env.NOTION_TASKS_ID);
 
     console.log('Notion database response:', databaseResponse.results);
 

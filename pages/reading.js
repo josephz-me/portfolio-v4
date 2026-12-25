@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
-import { Client } from '@notionhq/client';
+import { queryNotionDatabase } from '../lib/notion';
 
 const gapValue = 'gap-6';
 
 export async function getStaticProps() {
-  const notion = new Client({ auth: process.env.NOTION_API_KEY });
-  const response = await notion.databases.query({
-    database_id: process.env.NOTION_READING_ID,
-  });
+  const response = await queryNotionDatabase(process.env.NOTION_READING_ID);
 
   return { props: { notionData: response.results }, revalidate: 1 };
 }
