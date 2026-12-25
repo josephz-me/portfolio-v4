@@ -1,11 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { getVideoAspectRatio } from '../lib/videoAspectRatio';
 import Preloader from './Preloader';
+import imageFade from './imageFade.module.css';
 
 export default function CardVideo({ src, className, controls = false, preview = false }) {
   const ref = useRef(null);
-  const [loading, setLoading] = useState(false);
+  const [readySrc, setReadySrc] = useState(null);
+  const ready = readySrc === src;
   const poster = src.startsWith('/project-covers/') ? src.replace('.mp4', '.webp') : undefined;
+
+  useEffect(() => {
+    if (!poster) return;
+    const image = new Image();
+    image.onload = () => setReadySrc(src);
+    image.src = poster;
+    return () => {
+      image.onload = null;
+    };
+  }, [src, poster]);
 
   useEffect(() => {
     const video = ref.current;
@@ -19,18 +31,18 @@ export default function CardVideo({ src, className, controls = false, preview = 
       }
       if (reducedMotion.matches) {
         video.pause();
-        setLoading(false);
         if (preview) return;
+        setReadySrc(src);
         video.controls = true;
       }
       if (video.getAttribute('src') !== src) {
-        setLoading(!reducedMotion.matches);
         video.src = src;
       }
       if (!reducedMotion.matches) {
         video.play().catch(error => {
-          if (error.name !== 'AbortError') setLoading(false);
-          if (!preview && error.name !== 'AbortError') video.controls = true;
+          if (error.name === 'AbortError') return;
+          setReadySrc(src);
+          if (!preview) video.controls = true;
         });
       }
     }
@@ -58,17 +70,17 @@ export default function CardVideo({ src, className, controls = false, preview = 
       <video
         ref={ref}
         aria-hidden={preview || undefined}
-        className="absolute inset-0 w-full h-full object-cover"
+        className={`absolute inset-0 w-full h-full object-cover ${ready ? imageFade.loaded : 'opacity-0'}`}
         poster={poster}
         preload="none"
         controls={controls}
-        onLoadedData={() => setLoading(false)}
-        onError={() => setLoading(false)}
+        onLoadedData={() => setReadySrc(src)}
+        onError={() => setReadySrc(src)}
         playsInline
         loop
         muted
       />
-      {loading && <Preloader />}
+      {!ready && <Preloader />}
     </div>
   );
 }
