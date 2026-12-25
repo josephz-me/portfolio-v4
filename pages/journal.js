@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import GridContainer from '../components/GridContainer';
-import RemoteImage from '../components/RemoteImage';
+import FadingImage from '../components/FadingImage';
 import { cn } from '../lib/utils';
 import { DateTime } from 'luxon';
 import { getJournalBlocks, queryNotionDatabase } from '../lib/notion';
@@ -302,7 +302,14 @@ const Entry = memo(function Entry({ entry, urls }) {
               {nearby &&
                 urls?.[id] &&
                 (type === 'image' ? (
-                  <RemoteImage src={urls[id]} alt={alt} sizes={sizes} className="object-cover" />
+                  <FadingImage
+                    remote
+                    hideTextMobile
+                    src={urls[id]}
+                    alt={alt}
+                    sizes={sizes}
+                    className="object-cover"
+                  />
                 ) : (
                   <video className="w-full h-full" src={urls[id]} controls preload="none" />
                 ))}

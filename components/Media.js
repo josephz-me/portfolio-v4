@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import FadingImage from './FadingImage';
 import CardVideo from './CardVideo';
 
 const cardSizes =
@@ -11,7 +11,7 @@ export default function Media({ src, isVideo, hero = false, preload = false, alt
   return isVideo ? (
     <CardVideo src={src} preview={!hero} className={className} />
   ) : (
-    <Image
+    <FadingImage
       src={src}
       alt={alt}
       fill={hero}

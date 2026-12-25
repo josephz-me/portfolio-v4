@@ -1,5 +1,5 @@
 import CardVideo from '../CardVideo';
-import Image from 'next/image';
+import FadingImage from '../FadingImage';
 import { useRouter } from 'next/router';
 import ProjectBody from './ProjectBody';
 import { cn } from '../../lib/utils';
@@ -28,7 +28,7 @@ export default function ProjectMedia(props) {
       <div
         id={props.id}
         className={cn(
-          'overflow-hidden col-start-1 col-end-13',
+          'relative overflow-hidden col-start-1 col-end-13',
           colors?.[props.dark ? 1 : 0],
           !large && 'md:col-start-5',
           (pl || pr || pt || pb || pAll) && 'border-solid border-neutral-800 border',
@@ -46,7 +46,8 @@ export default function ProjectMedia(props) {
             controls={props.hasControl}
           />
         ) : (
-          <Image
+          <FadingImage
+            dark={props.dark}
             src={src}
             alt={props.alt || ''}
             className={cn('w-full h-auto', corners, !props.noShadow && 'shadow-2xl')}

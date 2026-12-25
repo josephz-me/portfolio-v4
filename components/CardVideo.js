@@ -1,29 +1,10 @@
-import { useEffect, useRef } from 'react';
-
-// Reserve the encoded frame size before the browser has any video metadata.
-const dimensions = {
-  '/project-covers/apple.mp4': [1944, 1222],
-  '/project-covers/brain-nested-query.mp4': [1572, 1570],
-  '/project-covers/pixel-push.mp4': [2878, 1750],
-  '/project-covers/thinkspace.mp4': [1920, 1080],
-  '/work/azuki/cp-slideshow.mp4': [3020, 1726],
-  '/work/azuki/cp-badges.mp4': [2724, 1474],
-  '/work/azuki/cp-highlights.mp4': [1976, 682],
-  '/work/azuki/s2-reveal-animation.mp4': [3024, 1804],
-  '/work/brain/followup-queries.mp4': [952, 1556],
-  '/work/brain/followup-queries-zoomed.mp4': [1282, 1558],
-  '/work/brain/fluid-search.mp4': [1118, 1886],
-  '/work/brain/food-preferences.mp4': [1064, 1796],
-  '/work/brain/reorder-suggestions.mp4': [1064, 1796],
-  '/work/experiments/contextual-media.mp4': [2022, 1314],
-  '/work/experiments/sensor-matrix-c.mp4': [1920, 1080],
-  '/work/experiments/sensor-chess.mp4': [1920, 1080],
-  '/work/metalink/global-navbar.mp4': [2704, 1626],
-};
+import { useEffect, useRef, useState } from 'react';
+import { getVideoAspectRatio } from '../lib/videoAspectRatio';
+import Preloader from './Preloader';
 
 export default function CardVideo({ src, className, controls = false, preview = false }) {
   const ref = useRef(null);
-  const [width, height] = dimensions[src] || [16, 9];
+  const [loading, setLoading] = useState(false);
   const poster = src.startsWith('/project-covers/') ? src.replace('.mp4', '.webp') : undefined;
 
   useEffect(() => {
@@ -38,12 +19,17 @@ export default function CardVideo({ src, className, controls = false, preview = 
       }
       if (reducedMotion.matches) {
         video.pause();
+        setLoading(false);
         if (preview) return;
         video.controls = true;
       }
-      if (video.getAttribute('src') !== src) video.src = src;
+      if (video.getAttribute('src') !== src) {
+        setLoading(!reducedMotion.matches);
+        video.src = src;
+      }
       if (!reducedMotion.matches) {
         video.play().catch(error => {
+          if (error.name !== 'AbortError') setLoading(false);
           if (!preview && error.name !== 'AbortError') video.controls = true;
         });
       }
@@ -65,19 +51,24 @@ export default function CardVideo({ src, className, controls = false, preview = 
   }, [src, preview]);
 
   return (
-    <video
-      ref={ref}
-      aria-hidden={preview || undefined}
-      className={className}
-      width={width}
-      height={height}
-      style={{ aspectRatio: `${width} / ${height}` }}
-      poster={poster}
-      preload="none"
-      controls={controls}
-      playsInline
-      loop
-      muted
-    />
+    <div
+      className={`relative overflow-hidden ${className}`}
+      style={{ aspectRatio: getVideoAspectRatio(src) }}
+    >
+      <video
+        ref={ref}
+        aria-hidden={preview || undefined}
+        className="absolute inset-0 w-full h-full object-cover"
+        poster={poster}
+        preload="none"
+        controls={controls}
+        onLoadedData={() => setLoading(false)}
+        onError={() => setLoading(false)}
+        playsInline
+        loop
+        muted
+      />
+      {loading && <Preloader />}
+    </div>
   );
 }
