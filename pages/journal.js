@@ -160,7 +160,8 @@ export async function getStaticProps() {
   const sources = {};
   let expiresAt = null;
 
-  const entries = pages.map(({ id, properties }, index) => {
+  const entries = pages.flatMap(({ id, properties }, index) => {
+    if (!blocks[index]) return [];
     const paragraphs = [];
     const media = [];
     for (const block of blocks[index].content) {
@@ -202,7 +203,7 @@ export async function getStaticProps() {
         image: '/metadata/journal.jpg',
       },
     },
-    revalidate: 300,
+    revalidate: entries.length < pages.length ? 60 : 300,
   };
 }
 
