@@ -67,6 +67,7 @@ export default function CardVideo({ src, className, controls = false, preview = 
   return (
     <video
       ref={ref}
+      aria-hidden={preview || undefined}
       className={className}
       width={width}
       height={height}
