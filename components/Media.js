@@ -1,24 +1,11 @@
 import Image from 'next/image';
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import Preloader from './Preloader';
 import imageFade from './imageFade.module.css';
+import { getVideoAspectRatio } from '../lib/videoAspectRatio';
 
 export default function ProjectMedia(props) {
   const [isContentLoaded, setIsContentLoaded] = useState(false);
-  const vidRef = useRef(null);
-  const [videoDimensions, setVideoDimensions] = useState({
-    width: 0,
-    height: 0,
-  });
-
-  const handleVideoMetadataLoaded = () => {
-    if (vidRef.current) {
-      setVideoDimensions({
-        width: vidRef.current.videoWidth,
-        height: vidRef.current.videoHeight,
-      });
-    }
-  };
 
   //preloader
   const handleContentLoad = e => {
@@ -26,17 +13,19 @@ export default function ProjectMedia(props) {
   };
 
   const handleVideoRef = node => {
-    vidRef.current = node;
     if (node && node.readyState >= 3) {
       setIsContentLoaded(true);
     }
   };
 
   return (
-    <div className={`${props.className} relative w-full overflow-hidden`}>
+    <div
+      className={`${props.className} relative w-full overflow-hidden`}
+      style={props.isVideo ? { aspectRatio: getVideoAspectRatio(props.src) } : undefined}
+    >
       <article
         className={`overflow-hidden object-cover w-full h-full ${
-          props.isVideo ? 'transition-opacity duration-500 ease-out' : ''
+          props.isVideo ? 'absolute inset-0 transition-opacity duration-500 ease-out' : ''
         } ${
           isContentLoaded ? (props.isVideo ? 'opacity-100' : imageFade.loaded) : 'opacity-0'
         }`}
@@ -51,7 +40,6 @@ export default function ProjectMedia(props) {
             muted
             src={props.src}
             onCanPlay={handleContentLoad}
-            onLoadedMetadata={handleVideoMetadataLoaded}
           />
         ) : (
           <Image

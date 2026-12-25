@@ -1,15 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
+import { getVideoAspectRatio } from '../lib/videoAspectRatio';
 
 export default function CardVideo(props) {
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
-  const vidRef = useRef(null);
 
   const onLoadedData = () => {
     setIsVideoLoaded(true);
   };
 
   const handleVideoRef = node => {
-    vidRef.current = node;
     if (node && node.readyState >= 3) {
       setIsVideoLoaded(true);
     }
@@ -25,6 +24,7 @@ export default function CardVideo(props) {
       ${props.pt && props.pr ? 'rounded-tr md:rounded-tr-xl' : ''}
       ${props.pb && props.pl ? 'rounded-bl md:rounded-bl-xl' : ''}
       ${props.pb && props.pr ? 'rounded-br-md md:rounded-br-xl' : ''}`}
+      style={{ aspectRatio: getVideoAspectRatio(props.src) }}
     >
       <div
         className={`caption absolute top-0 w-full h-full overflow-hidden ${
@@ -43,7 +43,7 @@ export default function CardVideo(props) {
 
       <video
         ref={handleVideoRef}
-        className={`object-cover w-full h-full transition duration-1000 overflow-hidden ease-out ${
+        className={`absolute inset-0 object-cover w-full h-full transition-opacity duration-1000 overflow-hidden ease-out ${
           isVideoLoaded ? 'opacity-100' : 'opacity-0'
         }`}
         playsInline
