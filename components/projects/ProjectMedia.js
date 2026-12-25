@@ -7,6 +7,7 @@ import * as loadingCopy from '../loadingCopy';
 import Preloader from '../Preloader';
 import ProjectBody from './ProjectBody';
 import { twMerge } from 'tailwind-merge';
+import imageFade from '../imageFade.module.css';
 
 const emptySubscribe = () => () => {};
 
@@ -80,9 +81,9 @@ export default function ProjectMedia(props) {
             />
             <article
               className={twMerge(
-                'z-10 w-full h-auto transition duration-500 rounded-md ease-out text-[0px]',
+                'z-10 w-full h-auto rounded-md text-[0px]',
                 !props.noShadow && 'shadow-2xl',
-                isImageLoaded ? 'opacity-1' : 'opacity-0'
+                isImageLoaded ? imageFade.loaded : 'opacity-0'
               )}
             >
               <Image

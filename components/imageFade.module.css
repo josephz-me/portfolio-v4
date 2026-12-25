@@ -1,0 +1,13 @@
+.loaded {
+  animation: fade-in 500ms ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
