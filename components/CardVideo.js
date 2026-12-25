@@ -1,58 +1,74 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getVideoAspectRatio } from '../lib/videoAspectRatio';
+import Preloader from './Preloader';
 
-export default function CardVideo(props) {
-  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+export default function CardVideo({ src, className, controls = false, preview = false }) {
+  const ref = useRef(null);
+  const [loading, setLoading] = useState(false);
+  const poster = src.startsWith('/project-covers/') ? src.replace('.mp4', '.webp') : undefined;
 
-  const onLoadedData = () => {
-    setIsVideoLoaded(true);
-  };
+  useEffect(() => {
+    const video = ref.current;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
 
-  const handleVideoRef = node => {
-    if (node && node.readyState >= 3) {
-      setIsVideoLoaded(true);
+    function updatePlayback() {
+      if (!visible || document.hidden) {
+        video.pause();
+        return;
+      }
+      if (reducedMotion.matches) {
+        video.pause();
+        setLoading(false);
+        if (preview) return;
+        video.controls = true;
+      }
+      if (video.getAttribute('src') !== src) {
+        setLoading(!reducedMotion.matches);
+        video.src = src;
+      }
+      if (!reducedMotion.matches) {
+        video.play().catch(error => {
+          if (error.name !== 'AbortError') setLoading(false);
+          if (!preview && error.name !== 'AbortError') video.controls = true;
+        });
+      }
     }
-  };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    });
+    observer.observe(video);
+    document.addEventListener('visibilitychange', updatePlayback);
+    reducedMotion.addEventListener('change', updatePlayback);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', updatePlayback);
+      reducedMotion.removeEventListener('change', updatePlayback);
+      video.pause();
+    };
+  }, [src, preview]);
 
   return (
     <div
-      className={`group relative h-auto overflow-hidden
-      ${props.homePage && 'game-border'}
-      ${props.hasControl ? 'cursor-pointer' : ''}
-      ${props.pAll ? 'rounded md:rounded-md' : ''}
-      ${props.pt && props.pl ? 'rounded-tl md:rounded-tl-xl' : ''}
-      ${props.pt && props.pr ? 'rounded-tr md:rounded-tr-xl' : ''}
-      ${props.pb && props.pl ? 'rounded-bl md:rounded-bl-xl' : ''}
-      ${props.pb && props.pr ? 'rounded-br-md md:rounded-br-xl' : ''}`}
-      style={{ aspectRatio: getVideoAspectRatio(props.src) }}
+      className={`relative overflow-hidden ${className}`}
+      style={{ aspectRatio: getVideoAspectRatio(src) }}
     >
-      <div
-        className={`caption absolute top-0 w-full h-full overflow-hidden ${
-          isVideoLoaded
-            ? 'opacity-0 bg-[rgba(255,255,255,0)]'
-            : 'opacity-100 animate-pulse bg-[rgba(255,255,255,.03)]'
-        }`}
-      >
-        <p className="text-zinc-500 flex h-full justify-center items-center">
-          {props.loadingPhrase}
-          <span className="animate-[bounce_1s_ease-in-out_infinite]">.</span>
-          <span className="animate-[bounce_1s_ease-in-out_.1s_infinite]">.</span>
-          <span className="animate-[bounce_1s_ease-in-out_.2s_infinite]">.</span>
-        </p>
-      </div>
-
       <video
-        ref={handleVideoRef}
-        className={`absolute inset-0 object-cover w-full h-full transition-opacity duration-1000 overflow-hidden ease-out ${
-          isVideoLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
+        ref={ref}
+        aria-hidden={preview || undefined}
+        className="absolute inset-0 w-full h-full object-cover"
+        poster={poster}
+        preload="none"
+        controls={controls}
+        onLoadedData={() => setLoading(false)}
+        onError={() => setLoading(false)}
         playsInline
         loop
-        autoPlay
         muted
-        src={props.src}
-        onCanPlay={onLoadedData}
       />
+      {loading && <Preloader />}
     </div>
   );
 }

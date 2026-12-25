@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
@@ -26,7 +24,6 @@ import auctionK112 from '../public/work/azuki/auction-k11-2.jpeg';
 import ambushLanding from '../public/work/azuki/ambush-landing.jpg';
 import equipBeanz from '../public/work/azuki/equip-beanz.jpg';
 import equipExamples from '../public/work/azuki/equip-examples.png';
-import rabbitTicket from '../public/work/azuki/rabbit-ticket.jpg';
 import s2_mint from '../public/work/azuki/s2-mint.jpg';
 import s2_mint_closeup from '../public/work/azuki/s2-mint-closeup.jpg';
 import s2_reveal from '../public/work/azuki/s2-reveal.jpg';
@@ -34,21 +31,9 @@ import s2_reveal_likeall from '../public/work/azuki/s2-reveal-likeall.jpg';
 import s2_reveal_tweet from '../public/work/azuki/s2-reveal-tweet.jpg';
 import emblems from '../public/work/azuki/emblems.jpg';
 
-const item = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1 },
-};
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-  },
-};
-
 export default function Brain() {
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero content="/project-covers/azuki-2.jpg" />
         <ProjectTitle role="Consumer Product">Azuki</ProjectTitle>
@@ -185,6 +170,6 @@ export default function Brain() {
         </ProjectMedia>
         <ProjectMedia src={auctionK11} />
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

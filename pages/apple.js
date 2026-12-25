@@ -1,42 +1,12 @@
-import Head from 'next/head';
-import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import TextLink from '../components/TextLink';
-import Link from 'next/link';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
 import ProjectBody from '../components/projects/ProjectBody';
 import ProjectTitle from '../components/projects/ProjectTitle';
 import ProjectDetails from '../components/projects/ProjectDetails';
 
-const item = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1 },
-};
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-  },
-};
-
 export default function Apple() {
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero isVideo={true} content="/project-covers/apple.mp4" />
         <ProjectTitle role="multimodal interaction">Apple</ProjectTitle>
@@ -55,6 +25,6 @@ export default function Apple() {
           duration="24 weeks total"
         />
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

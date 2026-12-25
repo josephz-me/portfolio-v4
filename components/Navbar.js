@@ -3,23 +3,25 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { cn } from '../lib/utils';
 
-export default function Navbar(props) {
+export default function Navbar() {
   const router = useRouter();
   const [activeBack, setActiveBack] = useState(false);
 
-  const pageName = useRouter().asPath;
+  const alwaysBorder = router.pathname === '/' || router.pathname === '/reading';
+  const [scrolled, setScrolled] = useState(false);
 
-  const [scrollY, setScrollY] = useState(0);
   useEffect(() => {
+    if (alwaysBorder) return;
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      setScrolled(window.scrollY > 0);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [alwaysBorder]);
 
   useEffect(() => {
     const handleKeyUp = event => {
@@ -49,30 +51,26 @@ export default function Navbar(props) {
     <nav
       className={cn(
         'text-white body grid-layout sticky top-0 z-[100] main-bg py-4 border-solid border-b transition-opacity duration-300',
-        router.pathname === '/' || router.pathname === '/reading'
-          ? 'border-white/[.06]'
-          : scrollY > 0
-            ? 'border-white/[.06]'
-            : 'border-white/0'
+        alwaysBorder || scrolled ? 'border-white/[.06]' : 'border-white/0'
       )}
     >
       {/* logo */}
-      <Link className="col-span-4 col-start-1 hover:text-yellow-300" passHref href="/">
+      <Link className="col-span-4 col-start-1 hover:text-yellow-300" href="/">
         <h1 className="">Joseph Zhang</h1>
       </Link>
 
       <p
         className={cn(
-          'col-span-6 md:col-start-7 lg:col-start-7 transition-opacity duration-500 md:col-span-3 lg:col-span-2 transition-opacity',
+          'col-span-6 md:col-start-7 md:col-end-10 lg:col-end-9 transition-opacity duration-500',
           router.pathname === '/journal' && 'opacity-0'
         )}
       >
         Interaction Designer
       </p>
       <p className="hidden col-span-3 lg:inline md:col-start-9">New York, NY</p>
-      {pageName !== '/' && (
+      {router.pathname !== '/' && (
         <div className="absolute right-0 flex justify-end col-start-12 top-[50%] translate-y-[-50%] ">
-          <Link className="" passHref href="/">
+          <Link aria-label="Back to home" href="/">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"

@@ -5,7 +5,7 @@ module.exports = {
       display: ['offbit', 'ui-sans-serif'],
       sans: [
         'neue-haas-unica',
-        'IBM Plex Sans',
+        'Unica Fallback',
         'ui-sans-serif',
         'system-ui',
         '-apple-system',

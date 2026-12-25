@@ -56,9 +56,16 @@
 }
 
 @font-face {
+  font-family: 'Unica Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 103%;
+}
+
+@font-face {
   font-family: 'OffBit';
   src: url('/fonts/OffBitTrial-101Bold.otf') format('truetype');
   font-weight: 400;
+  font-display: swap;
 }
 
 // @media (hover: hover) {
@@ -162,6 +169,30 @@ body {
 
 html {
   background: #111111;
+  scroll-padding-top: 5rem;
+}
+
+main {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .book-title {
+    container-type: inline-size;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .book-title > span {
+    display: inline-block;
+    transition: transform 0.3s;
+  }
+
+  .book-link:is(:hover, :focus-visible) .book-title > span {
+    transform: translateX(min(0px, 100cqw - 100%));
+    transition-duration: 3s;
+  }
 }
 
 a {

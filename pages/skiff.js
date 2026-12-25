@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
@@ -34,7 +32,7 @@ import MobileMail2 from '../public/work/skiff/mobile-mail-2.png';
 
 export default function Skiff() {
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero isVideo={false} content="/project-covers/skiff.jpg" />
         <ProjectTitle role="Productivity">Skiff</ProjectTitle>
@@ -117,6 +115,6 @@ export default function Skiff() {
         <ProjectMedia src={FormatBar}></ProjectMedia>
         <ProjectMedia src={Tables}></ProjectMedia>
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }

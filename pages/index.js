@@ -1,22 +1,15 @@
 import ProjectCard from '../components/home/ProjectCard';
-import React, { useEffect, useState } from 'react';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import Skiff from '../public/project-covers/skiff.jpg';
 import Compose from '../public/work/skiff/compose-modal.jpg';
 import Brain from '../public/project-covers/natural.jpg';
 import Azuki from '../public/project-covers/azuki.jpg';
-import CollectorStatus from '../public/project-covers/collector-status.jpg';
 import Cursor from '../public/project-covers/cursor.jpg';
 import NotionCalendar from '../public/project-covers/notion-calendar.jpg';
 import AIGA from '../public/project-covers/aiga-square.jpg';
-import Metalink from '../public/project-covers/metalink.jpg';
-import SkiffIcons from '../public/project-covers/skiffIcons.jpg';
-import AnimeCom from '../public/project-covers/animecom.jpg';
 import Experiments from '../public/work/experiments/LE-1.jpg';
 import FormatBar from '../public/work/skiff/format-bar.jpg';
-
-import Plane from '../public/project-covers/plane.jpg';
 
 const gapValue = 'gap-6';
 
@@ -86,11 +79,12 @@ export default function Home() {
             </span>
           </span>
         </section>
-        <div className="grid relative z-10 col-start-1 col-end-13 md:grid-cols-3 grid-gap">
+        <div className="grid grid-cols-1 relative z-10 col-start-1 col-end-13 md:grid-cols-3 grid-gap">
           {/* COLUMN 1 */}
 
           <div className={`flex flex-col ${gapValue}`}>
             <ProjectCard
+              preload
               title="Notion"
               description="Digital toolmaking"
               link="/notion"
@@ -136,7 +130,7 @@ export default function Home() {
             <ProjectCard
               title="Skiff Pages"
               description="Editor Tool"
-              link="/skiff/#editor"
+              link="/skiff#editor"
               content={FormatBar}
             />
             <ProjectCard
@@ -145,12 +139,6 @@ export default function Home() {
               link="/aiga"
               content={AIGA}
             />
-            {/* <ProjectCard
-              title="Skiff Icons"
-              description="Branding & Systems"
-              link="/skiff/#icons"
-              content={SkiffIcons}
-            /> */}
             <ProjectCard
               title="Lighting Engine"
               description="Industrial Design"
@@ -178,7 +166,7 @@ export default function Home() {
             <ProjectCard
               title="Skiff Mail"
               description="Productivity Tooling"
-              link="/skiff/#mail"
+              link="/skiff#mail"
               content={Compose}
             />
             <ProjectCard
@@ -192,18 +180,5 @@ export default function Home() {
         </div>
       </GridContainer>
     </main>
-  );
-}
-
-function WorkExperience(props) {
-  return (
-    <>
-      <h1 className="col-span-2 col-start-1 col-end-3 text-white body">
-        {props.title}
-        <br />
-        {props.date}
-      </h1>
-      <p className="col-span-4 col-start-3 text-white body">{props.children}</p>
-    </>
   );
 }

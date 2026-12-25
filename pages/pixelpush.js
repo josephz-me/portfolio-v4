@@ -1,6 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import ProjectHero from '../components/projects/ProjectHero';
 import ProjectBody from '../components/projects/ProjectBody';
@@ -12,33 +9,9 @@ import ProjectDetails from '../components/projects/ProjectDetails';
 import GalleryArt from '../public/work/pixelpush/gallery-art.jpg';
 import Spacer from '../components/projects/Spacer';
 
-const item = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1 },
-};
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-  },
-};
-
 export default function PixelPush() {
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
   return (
-    <motion.main className="min-h-[70vh]">
+    <main className="min-h-[70vh]">
       <GridContainer>
         <ProjectHero isImage={true} content="/work/pixelpush/pixelpush-placeholder.jpg" />
         <ProjectTitle role="multiplayer art">Pixel Push</ProjectTitle>
@@ -76,6 +49,6 @@ export default function PixelPush() {
           Some of the art made with our collaborative painting tool!
         </ProjectBody>
       </GridContainer>
-    </motion.main>
+    </main>
   );
 }
