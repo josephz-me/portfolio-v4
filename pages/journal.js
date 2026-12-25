@@ -3,6 +3,7 @@ import GridContainer from '../components/GridContainer';
 import ProjectTitle from '../components/projects/ProjectTitle';
 import Image from 'next/image';
 import Preloader from '../components/Preloader';
+import imageFade from '../components/imageFade.module.css';
 import { cn } from '../lib/utils';
 import { DateTime } from 'luxon';
 import { queryNotionDatabase } from '../lib/notion';
@@ -142,10 +143,7 @@ function JournalImage({ src, alt }) {
         alt={alt}
         sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
         unoptimized={true}
-        className={cn(
-          'object-cover transition duration-500',
-          isImageLoaded ? 'opacity-100' : 'opacity-0'
-        )}
+        className={cn('object-cover', isImageLoaded ? imageFade.loaded : 'opacity-0')}
         onLoad={() => setIsImageLoaded(true)}
       />
     </div>

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import React, { useState, useRef } from 'react';
 import Preloader from './Preloader';
+import imageFade from './imageFade.module.css';
 
 export default function ProjectMedia(props) {
   const [isContentLoaded, setIsContentLoaded] = useState(false);
@@ -34,8 +35,10 @@ export default function ProjectMedia(props) {
   return (
     <div className={`${props.className} relative w-full overflow-hidden`}>
       <article
-        className={`overflow-hidden object-cover w-full h-full transition duration-500 overflow-hidden ease-out ${
-          isContentLoaded ? 'opacity-1' : 'opacity-0'
+        className={`overflow-hidden object-cover w-full h-full ${
+          props.isVideo ? 'transition-opacity duration-500 ease-out' : ''
+        } ${
+          isContentLoaded ? (props.isVideo ? 'opacity-100' : imageFade.loaded) : 'opacity-0'
         }`}
       >
         {props.isVideo ? (
