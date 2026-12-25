@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
 import { Client } from '@notionhq/client';
@@ -15,26 +15,19 @@ export async function getStaticProps() {
 }
 
 export default function ReadingList(props) {
-  const [yearCounter, setYearCounter] = useState({});
   const [selectedYear, setSelectedYear] = useState(null);
   const [hoveredBookId, setHoveredBookId] = useState(null);
   const [hoverSource, setHoverSource] = useState(null); // 'link' or 'card'
   const books = props.notionData;
 
-  useEffect(() => {
-    // Function to count occurrences of years
-    const countYears = () => {
-      const counts = {};
-      books.forEach(book => {
-        const year = book.properties.year.select.name;
-        counts[year] = (counts[year] || 0) + 1;
-      });
-      return counts;
-    };
-
-    // Update state with the counts
-    setYearCounter(countYears());
-  }, []);
+  const yearCounter = useMemo(() => {
+    const counts = {};
+    books.forEach(book => {
+      const year = book.properties.year.select.name;
+      counts[year] = (counts[year] || 0) + 1;
+    });
+    return counts;
+  }, [books]);
 
   // Filter books based on selected year
   const filteredBooks = selectedYear

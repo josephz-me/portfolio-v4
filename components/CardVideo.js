@@ -8,6 +8,13 @@ export default function CardVideo(props) {
     setIsVideoLoaded(true);
   };
 
+  const handleVideoRef = node => {
+    vidRef.current = node;
+    if (node && node.readyState >= 3) {
+      setIsVideoLoaded(true);
+    }
+  };
+
   return (
     <div
       className={`group relative h-auto overflow-hidden
@@ -35,7 +42,7 @@ export default function CardVideo(props) {
       </div>
 
       <video
-        ref={vidRef}
+        ref={handleVideoRef}
         className={`object-cover w-full h-full transition duration-1000 overflow-hidden ease-out ${
           isVideoLoaded ? 'opacity-100' : 'opacity-0'
         }`}

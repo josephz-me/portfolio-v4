@@ -1,53 +1,44 @@
 import TextLink from '../TextLink';
 import CardVideo from '../CardVideo';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { useState, useSyncExternalStore } from 'react';
 import * as loadingCopy from '../loadingCopy';
 import Preloader from '../Preloader';
 import ProjectBody from './ProjectBody';
 import { twMerge } from 'tailwind-merge';
 
+const emptySubscribe = () => () => {};
+
+const bgColors = {
+  plane: [`bg-gray-200`],
+  skiff: ['bg-gray-200', 'bg-[#4F4C59]'],
+  azuki: ['bg-[#EBEBE6]', 'bg-gray-800'],
+  metalink: 'bg-gray-700',
+  experiments: 'bg-white/[.15]',
+};
+
 export default function ProjectMedia(props) {
+  const router = useRouter();
   const [isImageLoaded, setIsImageLoaded] = useState(false);
-  const [loadingPhrase, setLoadingPhrase] = useState('');
-  const [background, setBackground] = useState();
-  const [path, setPath] = useState();
-
-  const bgColors = {
-    plane: [`bg-gray-200`],
-    skiff: ['bg-gray-200', 'bg-[#4F4C59]'],
-    azuki: ['bg-[#EBEBE6]', 'bg-gray-800'],
-    metalink: 'bg-gray-700',
-    experiments: 'bg-white/[.15]',
-  };
-
-  //determine background
-  const determineBackground = () => {
-    if (Array.isArray(bgColors[path])) {
-      props.dark ? setBackground(bgColors[path][1]) : setBackground(bgColors[path][0]);
-    } else {
-      setBackground(bgColors[path]);
-    }
-  };
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const [randomPhrase] = useState(() => loadingCopy.combineCopy());
+  const loadingPhrase = isClient ? randomPhrase : '';
+  const path = router.pathname.replace('/', '');
+  const background = Array.isArray(bgColors[path])
+    ? props.dark
+      ? bgColors[path][1]
+      : bgColors[path][0]
+    : bgColors[path];
 
   //preloader
   const handleImageLoad = e => {
     setIsImageLoaded(true);
   };
-
-  useEffect(() => {
-    setPath(window.location.pathname.replace('/', ''));
-    setLoadingPhrase(loadingCopy.combineCopy());
-  }, []);
-
-  useEffect(() => {
-    // determineBackground();
-    if (Array.isArray(bgColors[path])) {
-      props.dark ? setBackground(bgColors[path][1]) : setBackground(bgColors[path][0]);
-    } else {
-      setBackground(bgColors[path]);
-    }
-  }, [path]);
 
   return (
     <>
