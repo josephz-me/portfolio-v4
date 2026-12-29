@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 
-export default function RemoteImage({ src, alt, ...props }) {
+export default function RemoteImage({ src, alt, onError, ...props }) {
   const [failedSrc, setFailedSrc] = useState(null);
 
   return (
@@ -11,7 +11,10 @@ export default function RemoteImage({ src, alt, ...props }) {
       src={src}
       alt={alt}
       unoptimized={failedSrc === src}
-      onError={() => setFailedSrc(src)}
+      onError={event => {
+        if (failedSrc === src) onError?.(event);
+        else setFailedSrc(src);
+      }}
     />
   );
 }

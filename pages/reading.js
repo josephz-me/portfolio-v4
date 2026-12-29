@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import TextLink from '../components/TextLink';
 import GridContainer from '../components/GridContainer';
-import RemoteImage from '../components/RemoteImage';
+import BookCover from '../components/BookCover';
 import { queryNotionDatabase } from '../lib/notion';
+import { useRandomStagger } from '../lib/useRandomStagger';
 import { cn } from '../lib/utils';
 
 export async function getStaticProps() {
@@ -22,6 +23,7 @@ export async function getStaticProps() {
 
 export default function ReadingList({ books }) {
   const [active, setActive] = useState(null);
+  const queueReveal = useRandomStagger();
 
   function bookLink(book) {
     return {
@@ -82,8 +84,8 @@ export default function ReadingList({ books }) {
               )}
             >
               {book.image ? (
-                <RemoteImage
-                  className="object-cover object-top"
+                <BookCover
+                  queueReveal={queueReveal}
                   src={book.image}
                   alt={[book.title, book.author].filter(Boolean).join(' — ')}
                   sizes="(min-width: 1800px) 187px, (min-width: 768px) 11vw, 25vw"
