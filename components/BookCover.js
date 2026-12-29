@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import RemoteImage from './RemoteImage';
+import imageFade from './imageFade.module.css';
 import { cn } from '../lib/utils';
 
 export default function BookCover({ queueReveal, ...props }) {
@@ -9,10 +10,7 @@ export default function BookCover({ queueReveal, ...props }) {
   return (
     <RemoteImage
       {...props}
-      className={cn(
-        'object-cover object-top transition-opacity duration-100',
-        !visible && 'opacity-0'
-      )}
+      className={cn('object-cover object-top', visible ? imageFade.loaded : 'opacity-0')}
       onLoad={reveal}
       onError={reveal}
     />
