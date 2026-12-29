@@ -11,6 +11,7 @@ export default function BookCover({ queueReveal, ...props }) {
     <RemoteImage
       {...props}
       className={cn('object-cover object-top', visible ? imageFade.loaded : 'opacity-0')}
+      style={{ animationDuration: '200ms' }}
       onLoad={reveal}
       onError={reveal}
     />
